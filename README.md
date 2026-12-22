@@ -1,2 +1,2 @@
-# RAGnarok
-Knowledge over speculation. Evidence over hallucination.
+*This project has been created as part of the 42 curriculum by abdessel.*
+

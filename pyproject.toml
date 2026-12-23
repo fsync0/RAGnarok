@@ -12,6 +12,23 @@ dependencies = [
 [dependency-groups]
 dev = [
     "flake8>=7.5.0",
+    "flake8-pyproject>=1.2.4",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
 ]
+
+[tool.flake8]
+extend-exclude = [".venv", ".project", ".agents", ".codex", ".aws", "data", "models"]
+jobs = 1
+
+[tool.mypy]
+files = ["."]
+exclude = "^(data|models)/"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["fire", "fire.*"]
+ignore_missing_imports = true

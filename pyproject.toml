@@ -4,8 +4,10 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "fire>=0.7.1",
+    "langchain-text-splitters>=1.2.0",
     "pydantic>=2,<3",
     "rank-bm25>=0.2.2",
+    "rich>=15.0.0",
     "tqdm>=4.70.2",
 ]
 
@@ -20,6 +22,10 @@ dev = [
 [tool.flake8]
 extend-exclude = [".venv", ".project", ".agents", ".codex", ".aws", "data", "models"]
 jobs = 1
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.mypy]
 files = ["."]

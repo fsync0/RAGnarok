@@ -59,3 +59,15 @@ class StudentSearchResultsAndAnswer(BaseModel):
 
     search_results: list[MinimalAnswer]
     k: int = Field(ge=0)
+
+
+class SourceFile(BaseModel):
+    """Represent a loaded corpus file."""
+    path: str
+    content: str
+
+
+class Chunk(MinimalSource):
+    """Store source text with a start index and an exclusive end index."""
+
+    content: str

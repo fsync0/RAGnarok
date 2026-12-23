@@ -2,7 +2,13 @@
 
 import fire
 
-from .config import MAX_SOURCE_CHARACTERS
+from .config import Config, MAX_SOURCE_CHARACTERS
+from .exceptions import RAGError
+from .indexing.indexer import CorpusIndexer
+import logging
+
+
+logger = logging.getLogger(__name__)
 
 
 class CLI:
@@ -10,7 +16,8 @@ class CLI:
 
     def index(self, max_chunk_size: int = MAX_SOURCE_CHARACTERS) -> None:
         """Build the persistent corpus index."""
-        raise SystemExit("Indexing is not implemented yet.")
+        config : Config = Config(max_chunk_size=max_chunk_size)
+        CorpusIndexer(config=config).build()
 
     def search(self, query: str, k: int) -> None:
         """Retrieve the top k sources for a question."""
@@ -40,5 +47,9 @@ class CLI:
 
 
 def main() -> None:
-    """Dispatch the selected pipeline command."""
-    fire.Fire(CLI())
+    """Dispatch CLI commands and handle application errors."""
+    try:
+        fire.Fire(CLI())
+    except (RAGError, OSError, KeyboardInterrupt, ValueError) as error:
+        logger.error("%s", error)
+        raise SystemExit(1) from None

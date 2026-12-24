@@ -9,6 +9,8 @@ from src.config import CHUNK_OVERLAP, MAX_SOURCE_CHARACTERS
 from src.exceptions import ChunkingError
 from src.schemas import Chunk, SourceFile
 
+from tqdm import tqdm
+
 
 class BaseChunker(ABC):
     """Split one file using language-specific boundaries."""
@@ -76,10 +78,16 @@ class CorpusChunker:
     def chunk(self, sources: list[SourceFile]) -> list[Chunk]:
         """Split files in input order using their extensions."""
         chunks: list[Chunk] = []
-        for source in sources:
+        for source in tqdm(sources, ):
             suffix = Path(source.path).suffix.lower()
             chunker = self._chunkers.get(suffix)
             if chunker is None:
                 raise ChunkingError(f"Unsupported source file: {source.path}")
             chunks.extend(chunker.chunk(source))
+
+        if not chunks:
+            raise ChunkingError(
+                f"Failed to chunk supported files !"
+            )
+
         return chunks

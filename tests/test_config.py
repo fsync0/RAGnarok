@@ -12,7 +12,7 @@ def test_defaults() -> None:
     assert config.k == 5
     assert config.max_chunk_size == MAX_SOURCE_CHARACTERS
     assert config.corpus_dir == Path("data/raw")
-    assert config.index_path == Path("data/processed/index.pkl")
+    assert config.index_path == Path("data/processed")
     assert config.output_dir == Path("data/output")
     assert config.model_name == "Qwen/Qwen3-0.6B"
 

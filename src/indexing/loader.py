@@ -8,6 +8,7 @@ from src.config import Config, SOURCE_EXTENSIONS
 from src.exceptions import CorpusError
 from src.schemas import SourceFile
 
+from tqdm import tqdm
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +56,7 @@ class CorpusLoader:
 
         loaded: list[SourceFile] = []
 
-        for file in files:
+        for file in tqdm(files):
             content = self._read(file)
 
             if content is None:

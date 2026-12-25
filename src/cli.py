@@ -1,6 +1,8 @@
 """Command-line interface for the RAG pipeline."""
 
+from src.schemas import Chunk
 import logging
+import sys
 from pathlib import Path
 
 import fire
@@ -8,12 +10,22 @@ from rich import print
 from tqdm import tqdm
 
 from .config import Config, MAX_SOURCE_CHARACTERS
-from .dataset_io import load_dataset, save_search_results
+from .dataset_io import (
+    load_dataset,
+    load_search_results,
+    load_source_chunks,
+    save_search_results,
+)
 from .exceptions import RAGError
 from .indexing.indexer import CorpusIndexer
 from .retrieval.bm25 import BM25Retriever
 from .retrieval.search_utils import build_search_result, validate_query
-from .schemas import StudentSearchResults, UnansweredQuestion
+from .schemas import (
+    MinimalAnswer,
+    StudentSearchResults,
+    StudentSearchResultsAndAnswer,
+    UnansweredQuestion,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +48,7 @@ class CLI:
         retriever: BM25Retriever = BM25Retriever()
         retriever.load(index_path=config.index_path)
 
-        sources = retriever.search(question.question, config.k)
+        sources: list[Chunk] = retriever.search(question.question, config.k)
         match = build_search_result(question, sources)
         result = StudentSearchResults(search_results=[match], k=config.k)
         print(result.model_dump_json(indent=2))
@@ -61,13 +73,48 @@ class CLI:
 
     def answer(self, query: str, k: int) -> None:
         """Generate an answer using the top k sources."""
-        raise SystemExit("Answer generation is not implemented yet.")
+        from .generation.generator import AnswerGenerator
+
+        validate_query(query)
+        question = UnansweredQuestion(question=query)
+        config = Config(k=k)
+
+        retriever: BM25Retriever = BM25Retriever()
+        retriever.load(index_path=config.index_path)
+
+        sources: list[Chunk] = retriever.search(question.question, config.k)
+
+        generator = AnswerGenerator(config.model_name)
+        answer = generator.generate(question.question, sources)
+        match = build_search_result(question, sources)
+        result = StudentSearchResultsAndAnswer(
+            search_results=[MinimalAnswer(**match.model_dump(), answer=answer)],
+            k=config.k,
+        )
+        sys.stdout.write(result.model_dump_json(indent=2) + "\n")
 
     def answer_dataset(
         self, student_search_results_path: str, save_directory: str
     ) -> None:
         """Generate answers from saved retrieval results."""
-        raise SystemExit("Dataset answer generation is not implemented yet.")
+        from .generation.generator import AnswerGenerator
+
+        config = Config()
+        input_path = Path(student_search_results_path)
+        results = load_search_results(input_path)
+        generator = AnswerGenerator(config.model_name)
+
+        answers = []
+        for match in tqdm(results.search_results, desc="Answering questions"):
+            validate_query(match.question)
+            chunks = load_source_chunks(match.retrieved_sources)
+            answer = generator.generate(match.question, chunks)
+            answers.append(MinimalAnswer(**match.model_dump(), answer=answer))
+
+        output = StudentSearchResultsAndAnswer(
+            search_results=answers, k=results.k
+        )
+        save_search_results(output, Path(save_directory) / input_path.name)
 
     def evaluate(
         self, student_search_results_path: str, dataset_path: str

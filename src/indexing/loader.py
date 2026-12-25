@@ -46,7 +46,7 @@ class CorpusLoader:
         )
 
     def load(self, corpus_dir: Path) -> list[SourceFile]:
-        """Load readable corpus files with corpus-relative paths."""
+        """Load readable files and preserve the configured corpus path."""
         files = self.find_files(corpus_dir)
 
         if not files:
@@ -64,7 +64,7 @@ class CorpusLoader:
 
             loaded.append(
                 SourceFile(
-                    path=file.relative_to(corpus_dir).as_posix(),
+                    path=file.as_posix(),
                     content=content,
                 )
             )

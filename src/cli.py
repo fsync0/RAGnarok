@@ -1,10 +1,14 @@
 """Command-line interface for the RAG pipeline."""
 
 import logging
+from pathlib import Path
 
 import fire
 from rich import print
+from tqdm import tqdm
+
 from .config import Config, MAX_SOURCE_CHARACTERS
+from .dataset_io import load_dataset, save_search_results
 from .exceptions import RAGError
 from .indexing.indexer import CorpusIndexer
 from .retrieval.bm25 import BM25Retriever
@@ -41,7 +45,19 @@ class CLI:
         self, dataset_path: str, k: int, save_directory: str
     ) -> None:
         """Retrieve sources for each question and save the results."""
-        raise SystemExit("Dataset search is not implemented yet.")
+        config = Config(k=k)
+        input_path = Path(dataset_path)
+        dataset = load_dataset(input_path)
+        retriever = BM25Retriever()
+        retriever.load(index_path=config.index_path)
+
+        search_results = []
+        for question in tqdm(dataset.rag_questions, desc="Searching questions"):
+            sources = retriever.search(question.question, config.k)
+            search_results.append(build_search_result(question, sources))
+
+        results = StudentSearchResults(search_results=search_results, k=config.k)
+        save_search_results(results, Path(save_directory) / input_path.name)
 
     def answer(self, query: str, k: int) -> None:
         """Generate an answer using the top k sources."""

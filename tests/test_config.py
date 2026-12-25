@@ -20,7 +20,6 @@ def test_defaults() -> None:
 @pytest.mark.parametrize(
     "values",
     [
-        {"k": 0},
         {"k": -1},
         {"max_chunk_size": 0},
         {"max_chunk_size": MAX_SOURCE_CHARACTERS + 1},

@@ -21,9 +21,3 @@ class CorpusIndexer:
         retriever = BM25Retriever()
         retriever.build(chunks)
         retriever.save(self.config.index_path)
-
-        
-
-    
-
-

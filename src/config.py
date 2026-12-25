@@ -26,7 +26,7 @@ class Config(BaseModel):
         validate_default=True,
     )
 
-    k: int = Field(default=DEFAULT_K, gt=0)
+    k: int = Field(default=DEFAULT_K, ge=0)
     max_chunk_size: int = Field(
         default=MAX_SOURCE_CHARACTERS,
         gt=0,

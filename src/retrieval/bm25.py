@@ -10,6 +10,7 @@ from src.exceptions import RetrievalError
 from src.schemas import Chunk
 
 from .tokenizer import tokenize
+from .search_utils import validate_query
 
 
 class BM25Retriever:
@@ -33,8 +34,14 @@ class BM25Retriever:
 
     def search(self, query: str, k: int = DEFAULT_K) -> list[Chunk]:
         """Return up to k matching chunks in descending score order."""
-        raise NotImplementedError
+        validate_query(query)
+        if k == 0:
+            return []
+        if not self._index:
+            return []
 
+        return self._index.get_top_n(tokenize(query), self._chunks, n=k)
+        
     def save(self, index_path: Path) -> None:
         """Persist the BM25 index and its ordered chunks."""
         if self._index is None:

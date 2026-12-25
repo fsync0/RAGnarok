@@ -1,12 +1,15 @@
 """Command-line interface for the RAG pipeline."""
 
-import fire
+import logging
 
+import fire
+from rich import print
 from .config import Config, MAX_SOURCE_CHARACTERS
 from .exceptions import RAGError
 from .indexing.indexer import CorpusIndexer
-import logging
-
+from .retrieval.bm25 import BM25Retriever
+from .retrieval.search_utils import build_search_result, validate_query
+from .schemas import StudentSearchResults, UnansweredQuestion
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +24,18 @@ class CLI:
 
     def search(self, query: str, k: int) -> None:
         """Retrieve the top k sources for a question."""
-        raise SystemExit("Search is not implemented yet.")
+        validate_query(query)
+
+        question: UnansweredQuestion = UnansweredQuestion(question=query)
+        config : Config = Config(k=k)
+
+        retriever: BM25Retriever = BM25Retriever()
+        retriever.load(index_path=config.index_path)
+
+        sources = retriever.search(question.question, config.k)
+        match = build_search_result(question, sources)
+        result = StudentSearchResults(search_results=[match], k=config.k)
+        print(result.model_dump_json(indent=2))
 
     def search_dataset(
         self, dataset_path: str, k: int, save_directory: str

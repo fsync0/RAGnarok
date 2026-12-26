@@ -39,6 +39,7 @@ class CLI:
         """Build the persistent corpus index."""
         config: Config = Config(max_chunk_size=max_chunk_size)
         CorpusIndexer(config=config).build()
+        print("Index created successfully.")
 
     def search(self, query: str, k: int) -> None:
         """Retrieve the top k sources for a question."""

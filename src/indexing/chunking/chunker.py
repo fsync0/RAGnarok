@@ -78,7 +78,7 @@ class CorpusChunker:
     def chunk(self, sources: list[SourceFile]) -> list[Chunk]:
         """Split files in input order using their extensions."""
         chunks: list[Chunk] = []
-        for source in tqdm(sources, ):
+        for source in tqdm(sources, desc="chunking files"):
             suffix = Path(source.path).suffix.lower()
             chunker = self._chunkers.get(suffix)
             if chunker is None:

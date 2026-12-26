@@ -25,8 +25,11 @@ class BM25Retriever:
         self._index: BM25Okapi | None = None
 
     def build(self, chunks: list[Chunk]) -> None:
-        """Index chunk contents in the order used to map scores to chunks."""
-        corpus = [tokenize(chunk.content) for chunk in chunks]
+        """Index each chunk's file path and content in retrieval order."""
+        corpus = [
+            tokenize(f"{chunk.file_path} {chunk.content}")
+            for chunk in chunks
+        ]
         if not any(corpus):
             raise RetrievalError("Cannot build a BM25 index without tokens.")
 

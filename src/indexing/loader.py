@@ -56,7 +56,7 @@ class CorpusLoader:
 
         loaded: list[SourceFile] = []
 
-        for file in tqdm(files):
+        for file in tqdm(files, desc="Loading documents"):
             content = self._read(file)
 
             if content is None:

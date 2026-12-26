@@ -16,6 +16,7 @@ from .dataset_io import (
     load_source_chunks,
     save_search_results,
 )
+from .evaluation.evaluation import evaluate_retrieval
 from .exceptions import RAGError
 from .indexing.indexer import CorpusIndexer
 from .retrieval.bm25 import BM25Retriever
@@ -116,7 +117,11 @@ class CLI:
         self, student_search_results_path: str, dataset_path: str
     ) -> None:
         """Evaluate retrieval results against a reference dataset."""
-        raise SystemExit("Evaluation is not implemented yet.")
+        scores = evaluate_retrieval(
+            Path(student_search_results_path), Path(dataset_path)
+        )
+        for k, recall in scores.items():
+            print(f"Recall@{k} {recall:.2%}")
 
 
 def main() -> None:

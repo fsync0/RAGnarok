@@ -72,42 +72,38 @@ class CLI:
         save_search_results(results, Path(save_directory) / input_path.name)
 
     def answer(self, query: str, k: int) -> None:
-        """Generate an answer using the top k sources."""
+        """Print a plain-text answer using the top k sources."""
         from .generation.generator import AnswerGenerator
 
         validate_query(query)
-        question = UnansweredQuestion(question=query)
         config = Config(k=k)
 
         retriever: BM25Retriever = BM25Retriever()
         retriever.load(index_path=config.index_path)
 
-        sources: list[Chunk] = retriever.search(question.question, config.k)
+        sources: list[Chunk] = retriever.search(query, config.k)
 
         generator = AnswerGenerator(config.model_name)
-        answer = generator.generate(question.question, sources)
-        match = build_search_result(question, sources)
-        result = StudentSearchResultsAndAnswer(
-            search_results=[MinimalAnswer(**match.model_dump(), answer=answer)],
-            k=config.k,
-        )
-        sys.stdout.write(result.model_dump_json(indent=2) + "\n")
+        answer = generator.generate(query, sources)
+        sys.stdout.write(answer + "\n")
 
     def answer_dataset(
         self, student_search_results_path: str, save_directory: str
     ) -> None:
         """Generate answers from saved retrieval results."""
-        from .generation.generator import AnswerGenerator
-
-        config = Config()
         input_path = Path(student_search_results_path)
         results = load_search_results(input_path)
-        generator = AnswerGenerator(config.model_name)
 
-        answers = []
+        answers: list[MinimalAnswer] = []
+        generator = None
         for match in tqdm(results.search_results, desc="Answering questions"):
             validate_query(match.question)
             chunks = load_source_chunks(match.retrieved_sources)
+            if generator is None:
+                from .generation.generator import AnswerGenerator
+
+                generator = AnswerGenerator(Config().model_name)
+
             answer = generator.generate(match.question, chunks)
             answers.append(MinimalAnswer(**match.model_dump(), answer=answer))
 

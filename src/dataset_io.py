@@ -27,8 +27,8 @@ def load_search_results(path: Path) -> StudentSearchResults:
 
 
 def load_source_chunks(sources: Sequence[MinimalSource]) -> list[Chunk]:
-    """Read saved character spans from the original corpus files."""
-    chunks = []
+    """Recover the text for one question's sources in retrieval order."""
+    chunks: list[Chunk] = []
     for source in sources:
         path = Path(source.file_path)
         Config.check_file_exists(path)
@@ -37,9 +37,17 @@ def load_source_chunks(sources: Sequence[MinimalSource]) -> list[Chunk]:
         end = source.last_character_index
         if not 0 <= start < end <= len(text):
             raise GenerationError(
-                f"Invalid source span in '{path}': {start}:{end}"
+                f"Invalid source span [{start}, {end}) in '{path}'."
             )
-        chunks.append(Chunk(**source.model_dump(), content=text[start:end]))
+
+        chunks.append(
+            Chunk(
+                file_path=source.file_path,
+                first_character_index=start,
+                last_character_index=end,
+                content=text[start:end],
+            )
+        )
     return chunks
 
 

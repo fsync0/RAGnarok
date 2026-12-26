@@ -2,6 +2,7 @@
 
 import pickle
 from pathlib import Path
+from typing import cast
 
 from rank_bm25 import BM25Okapi
 
@@ -40,7 +41,8 @@ class BM25Retriever:
         if not self._index:
             return []
 
-        return self._index.get_top_n(tokenize(query), self._chunks, n=k)
+        ranked = self._index.get_top_n(tokenize(query), self._chunks, n=k)
+        return cast(list[Chunk], ranked)
 
     def save(self, index_path: Path) -> None:
         """Persist the BM25 index and its ordered chunks."""

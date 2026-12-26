@@ -42,10 +42,14 @@ class AnswerGenerator:
         self, question: str, chunks: Sequence[Chunk]
     ) -> list[dict[str, str]] | None:
         """Drop lowest-ranked chunks until the chat prompt fits."""
+        tokenizer = self.pipe.tokenizer
+        if tokenizer is None:
+            raise GenerationError("The generation model has no tokenizer.")
+
         for count in range(len(chunks), -1, -1):
             prompt = build_prompt(question, chunks[:count])
             messages = [{"role": "user", "content": prompt}]
-            tokens = self.pipe.tokenizer.apply_chat_template(
+            tokens = tokenizer.apply_chat_template(
                 messages,
                 tokenize=True,
                 return_dict=False,

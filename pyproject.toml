@@ -41,5 +41,5 @@ disallow_untyped_defs = true
 check_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["fire", "fire.*"]
+module = ["fire", "fire.*", "nltk.stem", "rank_bm25", "stopwords", "tqdm"]
 ignore_missing_imports = true

@@ -13,12 +13,9 @@ debug:
 	$(UV) run python -m pdb -m src $(ARGS)
 
 clean:
-	find . \( -path './.git' -o -path './.venv' -o -path './.project' \
-		-o -path './.agents' -o -path './.codex' -o -path './.aws' \
-		-o -path './data' -o -path './models' \) -prune -o \
-		-type d \( -name '__pycache__' -o -name '.mypy_cache' \
-		-o -name '.pytest_cache' \) -prune -exec rm -rf -- {} + -o \
-		-type f -name '*.py[co]' -exec rm -f -- {} +
+	find src tests -type d -name '__pycache__' -prune -exec rm -rf -- {} +
+	find src tests -type f -name '*.py[co]' -delete
+	rm -rf -- __pycache__ .mypy_cache .pytest_cache
 
 lint:
 	$(UV) run flake8 .

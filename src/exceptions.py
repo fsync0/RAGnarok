@@ -5,8 +5,10 @@ class RAGError(Exception):
 class CorpusError(RAGError):
     """Raised when the corpus cannot be loaded."""
 
+
 class ChunkingError(RAGError):
     """Raised when the corpus cannot be loaded."""
+
 
 class IndexingError(RAGError):
     """Raised when index construction fails."""

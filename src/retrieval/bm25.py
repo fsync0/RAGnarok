@@ -41,7 +41,7 @@ class BM25Retriever:
             return []
 
         return self._index.get_top_n(tokenize(query), self._chunks, n=k)
-        
+
     def save(self, index_path: Path) -> None:
         """Persist the BM25 index and its ordered chunks."""
         if self._index is None:

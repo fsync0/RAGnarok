@@ -36,7 +36,7 @@ class CLI:
 
     def index(self, max_chunk_size: int = MAX_SOURCE_CHARACTERS) -> None:
         """Build the persistent corpus index."""
-        config : Config = Config(max_chunk_size=max_chunk_size)
+        config: Config = Config(max_chunk_size=max_chunk_size)
         CorpusIndexer(config=config).build()
 
     def search(self, query: str, k: int) -> None:
@@ -44,7 +44,7 @@ class CLI:
         validate_query(query)
 
         question: UnansweredQuestion = UnansweredQuestion(question=query)
-        config : Config = Config(k=k)
+        config: Config = Config(k=k)
 
         retriever: BM25Retriever = BM25Retriever()
         retriever.load(index_path=config.index_path)
@@ -65,11 +65,15 @@ class CLI:
         retriever.load(index_path=config.index_path)
 
         search_results = []
-        for question in tqdm(dataset.rag_questions, desc="Searching questions"):
+        for question in tqdm(
+            dataset.rag_questions, desc="Searching questions"
+        ):
             sources = retriever.search(question.question, config.k)
             search_results.append(build_search_result(question, sources))
 
-        results = StudentSearchResults(search_results=search_results, k=config.k)
+        results = StudentSearchResults(
+            search_results=search_results, k=config.k
+        )
         save_search_results(results, Path(save_directory) / input_path.name)
 
     def answer(self, query: str, k: int) -> None:

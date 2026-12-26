@@ -86,8 +86,6 @@ class CorpusChunker:
             chunks.extend(chunker.chunk(source))
 
         if not chunks:
-            raise ChunkingError(
-                f"Failed to chunk supported files !"
-            )
+            raise ChunkingError("Failed to chunk supported files !")
 
         return chunks

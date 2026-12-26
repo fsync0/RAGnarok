@@ -15,8 +15,9 @@ class CorpusIndexer:
     def build(self) -> None:
         """Build and persist the corpus index."""
         sources: list[SourceFile] = CorpusLoader().load(self.config.corpus_dir)
-        chunks: list[Chunk] = CorpusChunker(max_chunk_size=self.config.max_chunk_size,
-                                            chunk_overlap=CHUNK_OVERLAP
+        chunks: list[Chunk] = CorpusChunker(
+            max_chunk_size=self.config.max_chunk_size,
+            chunk_overlap=CHUNK_OVERLAP,
         ).chunk(sources)
         retriever = BM25Retriever()
         retriever.build(chunks)

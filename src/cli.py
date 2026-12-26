@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import fire
+from pydantic import ValidationError
 from rich import print
 from tqdm import tqdm
 
@@ -132,6 +133,10 @@ def main() -> None:
     """Dispatch CLI commands and handle application errors."""
     try:
         fire.Fire(CLI())
+    except ValidationError as error:
+        for issue in error.errors():
+            print(f"{issue['loc']} {issue['msg']}", file=sys.stderr)
+        raise SystemExit(1) from None
     except (RAGError, OSError, KeyboardInterrupt, ValueError) as error:
         logger.error("%s", error)
         raise SystemExit(1) from None

@@ -13,8 +13,8 @@ debug:
 	$(UV) run python -m pdb -m src $(ARGS)
 
 clean:
-	find src tests -type d -name '__pycache__' -prune -exec rm -rf -- {} +
-	find src tests -type f -name '*.py[co]' -delete
+	find src -type d -name '__pycache__' -prune -exec rm -rf -- {} +
+	find src -type f -name '*.py[co]' -delete
 	rm -rf -- __pycache__ .mypy_cache .pytest_cache
 
 lint:
